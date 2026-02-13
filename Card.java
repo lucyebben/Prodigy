@@ -33,7 +33,9 @@ public class Card {
     }
 
     public JButton button() {
-        JButton b = new JButton("sdf");
+        JPanel tempPanel = new JPanel();
+        tempPanel.setLayout(new BoxLayout(tempPanel, BoxLayout.Y_AXIS));
+        JButton b = new JButton(face);
         return b;
     }
 

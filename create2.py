@@ -1,23 +1,23 @@
+import os
 import numpy as np
 from scipy.io.wavfile import write
-import os
 
 # -----------------------------------------
 # Basic audio settings
 # -----------------------------------------
 SAMPLE_RATE = 44100
-DURATION = 1.5  # shorter duration
+DURATION = 1.5  # seconds
 
 # -----------------------------------------
 # Piano-like ADSR envelope
 # -----------------------------------------
-def piano_envelope(t):
+def piano_envelope(t: np.ndarray) -> np.ndarray:
     attack = 0.01
-    decay = 0.1
-    sustain_level = 0.5
-    release = 0.2
+    decay = 0.10
+    sustain_level = 0.50
+    release = 0.20
 
-    env = np.zeros_like(t)
+    env = np.zeros_like(t, dtype=np.float64)
 
     # Attack
     attack_mask = t < attack
@@ -33,75 +33,124 @@ def piano_envelope(t):
 
     # Release
     release_mask = t >= (DURATION - release)
-    env[release_mask] = sustain_level * (1 - (t[release_mask] - (DURATION - release)) / release)
+    env[release_mask] = sustain_level * (
+        1 - (t[release_mask] - (DURATION - release)) / release
+    )
 
     return env
 
 # -----------------------------------------
 # Piano-like tone generator
 # -----------------------------------------
-def piano_tone(freq, t):
-    # Slight detune to simulate multiple strings
+def piano_tone(freq: float, t: np.ndarray) -> np.ndarray:
     detune = 0.0025
     f1 = freq
     f2 = freq * (1 + detune)
 
-    # Harmonics
-    def harmonic_stack(f):
+    def harmonic_stack(f: float) -> np.ndarray:
         return (
-            1.0 * np.sin(2 * np.pi * f * t) +
-            0.6 * np.sin(2 * np.pi * 2 * f * t) +
-            0.3 * np.sin(2 * np.pi * 3 * f * t) +
+            1.00 * np.sin(2 * np.pi * f * t) +
+            0.60 * np.sin(2 * np.pi * 2 * f * t) +
+            0.30 * np.sin(2 * np.pi * 3 * f * t) +
             0.15 * np.sin(2 * np.pi * 4 * f * t)
         )
 
-    tone = (harmonic_stack(f1) + harmonic_stack(f2)) / 2
+    tone = (harmonic_stack(f1) + harmonic_stack(f2)) / 2.0
 
     # Hammer noise
     noise = 0.02 * np.random.randn(len(t))
     hammer = np.exp(-t * 80)  # fast decay
     tone += noise * hammer
 
-    # Normalize harmonic stack
-    tone /= (1.0 + 0.6 + 0.3 + 0.15)
+    # Normalize approximate harmonic amplitude
+    tone /= (1.00 + 0.60 + 0.30 + 0.15)
 
     return tone
 
 # -----------------------------------------
-# Note frequency table (A4 = 440)
+# Pitch utilities (A4 = 440 Hz)
 # -----------------------------------------
 A4 = 440.0
-NOTE_FREQS = {}
 
-def build_note_frequencies():
-    notes = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
-    for octave in range(0, 9):
-        for i, n in enumerate(notes):
-            key_num = i + 12 * (octave - 4)
-            freq = A4 * (2 ** (key_num / 12))
-            NOTE_FREQS[f"{n}{octave}"] = freq
+PITCH_CLASS = {
+    "C": 0, "C#": 1,
+    "D": 2, "D#": 3,
+    "E": 4,
+    "F": 5, "F#": 6,
+    "G": 7, "G#": 8,
+    "A": 9, "A#": 10,
+    "B": 11
+}
 
-build_note_frequencies()
+ENHARMONIC_MAP = {
+    # flats -> sharps
+    "Db": "C#",
+    "Eb": "D#",
+    "Gb": "F#",
+    "Ab": "G#",
+    "Bb": "A#",
+    "Cb": "B",
+    "Fb": "E",
+    # “weird” sharps / spellings used in some chord formulas
+    "B#": "C",
+    "E#": "F",
+    # double-sharp used in your CHORDS (Fx = F## = G)
+    "Fx": "G",
+}
 
-# Helper to convert note names with flats
-def note_to_freq(note):
-    note = note.replace("♭", "b").replace("♯", "#")
+def normalize_note_name(note: str) -> str:
+    note = note.replace("♭", "b").replace("♯", "#").strip()
+    return ENHARMONIC_MAP.get(note, note)
 
-    flat_map = {
-        "Db": "C#",
-        "Eb": "D#",
-        "Gb": "F#",
-        "Ab": "G#",
-        "Bb": "A#",
-        "Cb": "B",
-        "Fb": "E"
-    }
-    if len(note) >= 2 and note[1] == 'b':
-        note = flat_map.get(note, note)
+def note_to_pitch_class(note: str) -> int:
+    note = normalize_note_name(note)
+    if note not in PITCH_CLASS:
+        raise KeyError(
+            f"Unknown note name '{note}'. Supported: {sorted(PITCH_CLASS.keys())} "
+            f"(plus enharmonics like Eb/Bb/Db, and B#/E#/Fx via mapping)."
+        )
+    return PITCH_CLASS[note]
 
-    candidates = [note + "3", note + "4", note + "5"]
-    best = min(candidates, key=lambda n: abs(NOTE_FREQS[n] - NOTE_FREQS["C4"]))
-    return NOTE_FREQS[best]
+def midi_to_freq(midi_note: int) -> float:
+    # MIDI 69 = A4 = 440
+    return A4 * (2 ** ((midi_note - 69) / 12))
+
+def chord_notes_to_root_position_midis(notes: list[str], root_octave: int = 3) -> list[int]:
+    """
+    Force root position voicing:
+    - Root (notes[0]) is the lowest note, placed in root_octave.
+    - Every other chord tone is placed at the nearest pitch >= root,
+      strictly above the root (no unison), and non-decreasing (stacked).
+    """
+    if not notes:
+        raise ValueError("Chord note list is empty.")
+
+    root_pc = note_to_pitch_class(notes[0])
+
+    # MIDI numbering: C4=60 => C(octave)=12*(octave+1)
+    root_midi = 12 * (root_octave + 1) + root_pc
+
+    midis = [root_midi]
+
+    for n in notes[1:]:
+        pc = note_to_pitch_class(n)
+        m = root_midi
+
+        # climb until pitch class matches
+        while (m % 12) != pc:
+            m += 1
+
+        # ensure strictly above the root
+        if m == root_midi:
+            m += 12
+
+        # keep chord tones stacked upward
+        while m < midis[-1]:
+            m += 12
+
+        midis.append(m)
+
+    return midis
 
 # -----------------------------------------
 # Chord definitions
@@ -199,31 +248,55 @@ CHORDS = {
 }
 
 # -----------------------------------------
-# Synthesis
+# Synthesis (root position)
 # -----------------------------------------
-def synth_chord(notes):
+def synth_chord_root_position(notes: list[str], root_octave: int = 3) -> np.ndarray:
     t = np.linspace(0, DURATION, int(SAMPLE_RATE * DURATION), endpoint=False)
     env = piano_envelope(t)
 
-    chord = np.zeros_like(t)
-    for n in notes:
-        freq = note_to_freq(n)
-        tone = piano_tone(freq, t)
-        chord += tone
+    midis = chord_notes_to_root_position_midis(notes, root_octave=root_octave)
+    freqs = [midi_to_freq(m) for m in midis]
 
-    chord /= len(notes)
+    chord = np.zeros_like(t, dtype=np.float64)
+    for f in freqs:
+        chord += piano_tone(f, t)
+
+    chord /= max(1, len(freqs))
     chord *= env
+
+    # prevent clipping
+    peak = np.max(np.abs(chord))
+    if peak > 1.0:
+        chord /= peak
+
     return chord
 
 # -----------------------------------------
-# Generate WAV files
+# Generate WAV files (writes next to this script, logs failures)
 # -----------------------------------------
-os.makedirs("chords", exist_ok=True)
+def main() -> None:
+    # Output folder next to this .py file (or CWD if running in a context without __file__)
+    base_dir = os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() else os.getcwd()
+    out_dir = os.path.join(base_dir, "chords")
+    os.makedirs(out_dir, exist_ok=True)
 
-for name, notes in CHORDS.items():
-    audio = synth_chord(notes)
-    audio_int16 = np.int16(audio * 32767)
-    write(f"chords/{name}.wav", SAMPLE_RATE, audio_int16)
-    print(f"Generated {name}.wav")
+    print("CWD:", os.getcwd())
+    print("Writing to:", out_dir)
+    print(f"A4 sanity check: {midi_to_freq(69):.6f} Hz")
 
-print("All chord WAV files generated!")
+    failures = 0
+    for name, notes in CHORDS.items():
+        try:
+            audio = synth_chord_root_position(notes, root_octave=3)  # change root_octave if desired
+            audio_int16 = np.int16(np.clip(audio, -1.0, 1.0) * 32767)
+            out_path = os.path.join(out_dir, f"{name}.wav")
+            write(out_path, SAMPLE_RATE, audio_int16)
+            print(f"Generated {name}.wav -> {out_path}")
+        except Exception as e:
+            failures += 1
+            print(f"FAILED {name}: {notes} -> {type(e).__name__}: {e}")
+
+    print(f"Done. Failures: {failures} / {len(CHORDS)}")
+
+if __name__ == "__main__":
+    main()

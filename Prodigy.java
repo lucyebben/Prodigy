@@ -59,8 +59,6 @@ public class Prodigy {
 
 
         //// INTEGRATE TS
-                
-
         JFrame frame = new JFrame();
 
         JPanel grid = new JPanel(new GridLayout(6, 6));
@@ -78,7 +76,6 @@ public class Prodigy {
         
         frame.pack();
         frame.setVisible(true);
-
     }
 
     public static JPanel displayTile(Card c) {
