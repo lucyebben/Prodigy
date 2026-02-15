@@ -8,10 +8,8 @@ import java.awt.Insets;
 
 public class Grid extends JPanel {
 
-    private List<Chord> activeChords = new ArrayList<>();
     private List<Card> activeDeck = new ArrayList<>();
     private GridBagConstraints gbc = new GridBagConstraints();
-
 
     public Grid(List<Chord> selection, int size) {
 
@@ -24,7 +22,9 @@ public class Grid extends JPanel {
 
         Collections.shuffle(activeDeck);
 
-        gbc.gridx=0; gbc.gridy=0;
+        gbc.gridx=0; 
+        gbc.gridy=0;
+        gbc.insets = new Insets(5, 5, 5, 5);
 
         for(int i=0; i<size; i++) {
             for(int j=0; j<size; j++) {
@@ -37,9 +37,6 @@ public class Grid extends JPanel {
             }
             
         }
-
-
-            
     }
 
 }

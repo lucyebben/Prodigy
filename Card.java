@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.ArrayList;
 import java.awt.Color;
 import java.awt.Dimension;
+import java.awt.Image;
 
 public class Card extends JPanel {
 
@@ -18,20 +19,24 @@ public class Card extends JPanel {
     private JLabel label;
 
     private static List<Card> deck = new ArrayList<>();
+    private static final int width = 150;
+    private static final int height = 150;
 
 
     public Card(Chord c) {
 
+        
+        image = scaleIcon(c);
         chord = c;
-        image = new ImageIcon(c.image());
         face = new JLabel(image);
         label = new JLabel(chord.name());
 
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
         add(face);
         add(label);
+        hide();
 
-        setPreferredSize(new Dimension(150, 150));
+        setPreferredSize(new Dimension(width, height));
         setBorder(BorderFactory.createLineBorder(Color.BLACK));
 
         try {
@@ -48,15 +53,13 @@ public class Card extends JPanel {
         this.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseReleased(MouseEvent e) {
-                reveal();
-                playSound();
-                System.out.println(chord.name() + " clicked");
                 Prodigy.move(Card.this);
+                System.out.println(chord.name() + " clicked");
             }
         });
 
-
         deck.add(this);
+        
 
     }
 
@@ -68,9 +71,12 @@ public class Card extends JPanel {
     }
 
     public void reveal() {
-        face.setIcon(image);
-        label.setText(chord.name());
+        playSound();
+        add(face);
+        add(label);
         repaint();
+        revalidate();
+        System.out.println(this.chord.name() + "revealed");
     }
 
     public void hide() {
@@ -82,6 +88,18 @@ public class Card extends JPanel {
 
     public Chord getChord() {
         return chord;
+    }
+
+    private ImageIcon scaleIcon(Chord c) {
+        ImageIcon raw = new ImageIcon(c.image());
+        double scale = (double) (width-20)/raw.getIconWidth();
+    
+
+        int newWidth = (int) Math.round(raw.getIconWidth()*scale);
+        int newHeight = (int) Math.round(raw.getIconHeight()*scale);
+        Image scaled = raw.getImage().getScaledInstance(newWidth, newHeight, Image.SCALE_SMOOTH);
+
+        return new ImageIcon(scaled);
     }
 
 

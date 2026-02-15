@@ -43,16 +43,25 @@ public class Prodigy {
 
     public static void move(Card card) {
         opened.add(card);
+        card.reveal();
+
         if (opened.size()==2) {
 
-            if(opened.get(0)==opened.get(1)) {
+            Card card1 = opened.get(0);
+            Card card2 = opened.get(1);
+
+            if(card1==card2) {
                 opened.remove(1);
             }
 
-            else if(opened.get(1).getChord() == opened.get(0).getChord()) {
-                grid.remove(opened.get(0));
-                grid.remove(opened.get(1));
+            else if(card1.getChord() == card2.getChord()) {
+                grid.remove(card1);
+                grid.remove(card2);
                 System.out.println("REMOVED");
+
+                card1.hide();
+                card2.hide();
+
                 opened.clear();
 
                 grid.repaint();
@@ -61,12 +70,17 @@ public class Prodigy {
             }
 
             else {
+                card1.hide();
+                card2.hide();
+
                 opened.clear();
             }
         }
         
     }
 
+
+    //thank you AI
     private static void loadCards() {
         // C
         Chord cmaj = new Chord("C major", "resources/chords/cmaj.wav", "resources/screenies/cmaj.png");
