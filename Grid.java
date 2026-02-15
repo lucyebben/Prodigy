@@ -1,5 +1,7 @@
 import javax.swing.JPanel;
 import java.util.List;
+import java.util.Set;
+import java.util.HashSet;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.util.ArrayList;
@@ -9,16 +11,22 @@ import java.awt.Insets;
 public class Grid extends JPanel {
 
     private List<Card> activeDeck = new ArrayList<>();
+    private static Set<Card> unsolved;
+
+
     private GridBagConstraints gbc = new GridBagConstraints();
 
     public Grid(List<Chord> selection, int size) {
 
         setLayout(new GridBagLayout());
+        setBackground(Prodigy.background);
 
         for(Chord c : selection) {
             activeDeck.add(new Card(c));
             activeDeck.add(new Card(c));
         }
+
+        unsolved = new HashSet(activeDeck);
 
         Collections.shuffle(activeDeck);
 
@@ -33,10 +41,21 @@ public class Grid extends JPanel {
 
                 add(activeDeck.get(i*size+j), gbc);
                 System.out.println(gbc.gridx + ", "+ gbc.gridy);
-
             }
-            
         }
+    }
+
+    public void solve(Card card1, Card card2) {
+        unsolved.remove(card1);
+        unsolved.remove(card2);
+
+        if (unsolved.isEmpty()) {
+            Prodigy.celebrate();
+        }    
+    }
+
+    public Set<Card> getUnsolved() {
+        return unsolved;
     }
 
 }

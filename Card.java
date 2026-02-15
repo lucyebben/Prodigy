@@ -21,6 +21,8 @@ public class Card extends JPanel {
     private JLabel label;
 
     private static List<Card> deck = new ArrayList<>();
+
+
     private static final int width = 150;
     private static final int height = 150;
 
@@ -33,6 +35,9 @@ public class Card extends JPanel {
         label = new JLabel(chord.name());
 
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
+        setPreferredSize(new Dimension(width, height));
+        setBorder(Prodigy.borders);
+
         face.setAlignmentX(Component.CENTER_ALIGNMENT);
         label.setAlignmentX(Component.CENTER_ALIGNMENT);
         face.setBorder(BorderFactory.createEmptyBorder(5, 5, 5, 5));
@@ -40,9 +45,6 @@ public class Card extends JPanel {
         add(face);
         add(label);
         hide();
-
-        setPreferredSize(new Dimension(width, height));
-        setBorder(BorderFactory.createLineBorder(Color.WHITE));
 
         try {
             AudioInputStream ais = AudioSystem.getAudioInputStream(
@@ -90,7 +92,7 @@ public class Card extends JPanel {
         remove(face);
         remove(label);
         repaint();
-        setBackground(Color.BLACK);
+        setBackground(Color.WHITE);
     }
 
     public Chord getChord() {
@@ -108,6 +110,8 @@ public class Card extends JPanel {
 
         return new ImageIcon(scaled);
     }
+
+
 
 
 
