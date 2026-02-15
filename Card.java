@@ -6,11 +6,13 @@ import java.awt.event.MouseAdapter;
 import java.util.List;
 import java.util.ArrayList;
 import java.awt.Color;
+import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.Image;
 
 public class Card extends JPanel {
 
+    public static boolean locked = false;
     private Chord chord;
     private ImageIcon image;
     private Clip sound;
@@ -25,19 +27,22 @@ public class Card extends JPanel {
 
     public Card(Chord c) {
 
-        
         image = scaleIcon(c);
         chord = c;
         face = new JLabel(image);
         label = new JLabel(chord.name());
 
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
+        face.setAlignmentX(Component.CENTER_ALIGNMENT);
+        label.setAlignmentX(Component.CENTER_ALIGNMENT);
+        face.setBorder(BorderFactory.createEmptyBorder(5, 5, 5, 5));
+
         add(face);
         add(label);
         hide();
 
         setPreferredSize(new Dimension(width, height));
-        setBorder(BorderFactory.createLineBorder(Color.BLACK));
+        setBorder(BorderFactory.createLineBorder(Color.WHITE));
 
         try {
             AudioInputStream ais = AudioSystem.getAudioInputStream(
@@ -53,8 +58,10 @@ public class Card extends JPanel {
         this.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseReleased(MouseEvent e) {
-                Prodigy.move(Card.this);
-                System.out.println(chord.name() + " clicked");
+                if(!Card.locked) {
+                    Prodigy.move(Card.this);
+                    System.out.println(chord.name() + " clicked"); 
+                }
             }
         });
 
@@ -83,7 +90,7 @@ public class Card extends JPanel {
         remove(face);
         remove(label);
         repaint();
-        setBackground(Color.CYAN);
+        setBackground(Color.BLACK);
     }
 
     public Chord getChord() {
@@ -92,7 +99,7 @@ public class Card extends JPanel {
 
     private ImageIcon scaleIcon(Chord c) {
         ImageIcon raw = new ImageIcon(c.image());
-        double scale = (double) (width-20)/raw.getIconWidth();
+        double scale = (double) (width-15)/raw.getIconWidth();
     
 
         int newWidth = (int) Math.round(raw.getIconWidth()*scale);

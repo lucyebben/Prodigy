@@ -1,8 +1,3 @@
-//why is grid not coming out 6x6 square?
-//why are images not showing?
-//how to handle who owns grid and how comms will work for that...?
-
-
 import java.awt.BorderLayout;
 import java.util.Collections;
 import java.util.List;
@@ -10,22 +5,21 @@ import java.util.ArrayList;
 
 import javax.swing.JFrame;
 import javax.swing.JPanel;
+import javax.swing.Timer;
 
 public class Prodigy {
 
-    private static final int boardSize = 6;
+    private static final int boardSize = 4;
     private static List<Card> opened = new ArrayList<>();
     private static Grid grid;
 
     public static void main(String[] args) {
 
-        //creating deck
+        //creating decck
         loadCards();
-
         List<Chord> chordBank = Chord.getChords();
         System.out.println(chordBank.size());
         Collections.shuffle(chordBank);
-
         List<Chord> activeChords = chordBank.subList(0, boardSize*boardSize/2);
 
         //graphics
@@ -46,41 +40,57 @@ public class Prodigy {
         card.reveal();
 
         if (opened.size()==2) {
+            Card.locked = true;
 
             Card card1 = opened.get(0);
             Card card2 = opened.get(1);
 
             if(card1==card2) {
                 opened.remove(1);
+                Card.locked = false;
             }
 
             else if(card1.getChord() == card2.getChord()) {
-                grid.remove(card1);
-                grid.remove(card2);
-                System.out.println("REMOVED");
-
-                card1.hide();
-                card2.hide();
+                delay(() -> {
+                    grid.remove(card1);
+                    grid.remove(card2); 
+                    grid.repaint();
+                    grid.revalidate();   
+                    Card.locked = false;           
+                });
 
                 opened.clear();
-
-                grid.repaint();
-                grid.revalidate();
                 
             }
 
             else {
-                card1.hide();
-                card2.hide();
+
+                delay(() -> {
+                    card1.hide();
+                    card2.hide();
+                    Card.locked = false;
+                });
 
                 opened.clear();
             }
+
         }
         
     }
 
+    private static void delay(Runnable action) {
+        Timer delay = new Timer(1000, e -> {
+            
+            action.run();
 
-    //thank you AI
+        });
+        delay.setRepeats(false);
+        delay.start();
+
+    }
+
+
+    //vibecoded
     private static void loadCards() {
         // C
         Chord cmaj = new Chord("C major", "resources/chords/cmaj.wav", "resources/screenies/cmaj.png");
