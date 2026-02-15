@@ -15,6 +15,7 @@ public class Prodigy {
 
     private static final int boardSize = 6;
     private static List<Card> opened = new ArrayList<>();
+    private static Grid grid;
 
     public static void main(String[] args) {
 
@@ -31,7 +32,7 @@ public class Prodigy {
         JFrame frame = new JFrame();
         JPanel window = new JPanel(new BorderLayout());
 
-        Grid grid = new Grid(activeChords, boardSize);
+        grid = new Grid(activeChords, boardSize);
 
         window.add(grid);
         frame.add(window);
@@ -43,9 +44,24 @@ public class Prodigy {
     public static void move(Card card) {
         opened.add(card);
         if (opened.size()==2) {
-            if(opened.get(1).getChord() == opened.get(0).getChord()) {
+
+            if(opened.get(0)==opened.get(1)) {
+                opened.remove(1);
+            }
+
+            else if(opened.get(1).getChord() == opened.get(0).getChord()) {
+                grid.remove(opened.get(0));
                 grid.remove(opened.get(1));
-                grid.remove(opened.get(2));
+                System.out.println("REMOVED");
+                opened.clear();
+
+                grid.repaint();
+                grid.revalidate();
+                
+            }
+
+            else {
+                opened.clear();
             }
         }
         

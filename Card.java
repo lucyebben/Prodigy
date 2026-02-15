@@ -31,7 +31,7 @@ public class Card extends JPanel {
         add(face);
         add(label);
 
-        setPreferredSize(new Dimension(300, 300));
+        setPreferredSize(new Dimension(150, 150));
         setBorder(BorderFactory.createLineBorder(Color.BLACK));
 
         try {
@@ -50,7 +50,8 @@ public class Card extends JPanel {
             public void mouseReleased(MouseEvent e) {
                 reveal();
                 playSound();
-                Prodigy.move();
+                System.out.println(chord.name() + " clicked");
+                Prodigy.move(Card.this);
             }
         });
 

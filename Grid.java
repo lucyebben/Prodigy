@@ -1,8 +1,10 @@
 import javax.swing.JPanel;
 import java.util.List;
 import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.awt.Insets;
 
 public class Grid extends JPanel {
 
@@ -12,6 +14,8 @@ public class Grid extends JPanel {
 
 
     public Grid(List<Chord> selection, int size) {
+
+        setLayout(new GridBagLayout());
 
         for(Chord c : selection) {
             activeDeck.add(new Card(c));
@@ -28,6 +32,7 @@ public class Grid extends JPanel {
                 gbc.gridy=j;
 
                 add(activeDeck.get(i*size+j), gbc);
+                System.out.println(gbc.gridx + ", "+ gbc.gridy);
 
             }
             
