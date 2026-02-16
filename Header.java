@@ -18,7 +18,7 @@ public class Header extends JPanel {
     private int moves = 0;
     private int hints = 0;
     private JLabel moveCounter = new JLabel("Moves: " + moves);
-    private JButton hintButton = new JButton("Hint");
+    private JButton hintButton = new JButton("Sit on keyboard");
     private JComboBox<String> dropdown;
     GridBagConstraints gbc = new GridBagConstraints();
 
