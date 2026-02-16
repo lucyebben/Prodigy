@@ -1,6 +1,8 @@
 
 import javax.sound.sampled.*;
 import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseAdapter;
 import java.util.List;
@@ -36,11 +38,12 @@ public class Card extends JPanel {
 
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
         setPreferredSize(new Dimension(width, height));
-        setBorder(Prodigy.borders);
+        
 
         face.setAlignmentX(Component.CENTER_ALIGNMENT);
         label.setAlignmentX(Component.CENTER_ALIGNMENT);
-        face.setBorder(BorderFactory.createEmptyBorder(5, 5, 5, 5));
+        face.setBorder(Prodigy.margin);
+        label.setBorder(BorderFactory.createEmptyBorder(5, 0, 0, 0));
 
         add(face);
         add(label);
@@ -87,13 +90,20 @@ public class Card extends JPanel {
         sound.start();
     }
 
-    public void reveal() {
+    public void reveal(String gamemode) {
+
         playSound();
-        add(face);
-        add(label);
+        if (!gamemode.equals("Prodigy")) {
+            if(!gamemode.equals("Composer")) {
+                add(label);
+                
+            }  
+            add(face);
+        }
+        
+        setBorder(BorderFactory.createLineBorder(new Color(107, 150, 250), 5));
         repaint();
         revalidate();
-        System.out.println(this.chord.name() + "revealed");
     }
 
     public void hide() {
@@ -101,6 +111,7 @@ public class Card extends JPanel {
         remove(label);
         repaint();
         setBackground(Color.WHITE);
+        setBorder(Prodigy.border);
     }
 
     public Chord getChord() {

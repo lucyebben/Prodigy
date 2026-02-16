@@ -56,7 +56,7 @@ public class Chord {
             }
 
         } catch(IOException e) {
-            properties = "Error loading properties.";
+            properties = "No info available";
         }
 
     

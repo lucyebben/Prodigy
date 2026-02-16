@@ -6,6 +6,7 @@ import java.util.ArrayList;
 
 import javax.swing.BorderFactory;
 import javax.swing.border.Border;
+import javax.swing.border.EmptyBorder;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
 import javax.swing.Timer;
@@ -21,7 +22,9 @@ public class Prodigy {
     private static Header header;
     private static PropertiesPane ppane;
 
-    public static final Border borders = new LineBorder(new Color(201, 168, 115), 2);
+    public static final Border border = new LineBorder(new Color(201, 168, 115), 2);
+    public static final Border margin = new EmptyBorder(5, 5, 5, 5);
+    public static final Border compound = BorderFactory.createCompoundBorder(margin, border);
     public static final Color background = new Color(250, 221, 162);
 
     public static void main(String[] args) {
@@ -30,12 +33,11 @@ public class Prodigy {
         //creating deck
         loadCards();
         List<Chord> chordBank = Chord.getChords();
-        System.out.println(chordBank.size());
         Collections.shuffle(chordBank);
         List<Chord> activeChords = chordBank.subList(0, boardSize*boardSize/2);
 
         //graphics
-        frame = new JFrame("Prodigy - Lucy Ebben");
+        frame = new JFrame("Prodigy (volume up)");
         JPanel window = new JPanel(new BorderLayout());
 
         grid = new Grid(activeChords, boardSize);
@@ -55,7 +57,7 @@ public class Prodigy {
 
     public static void move(Card card) {
         opened.add(card);
-        card.reveal();
+        card.reveal(header.getGamemode());
         ppane.displayProperties(card);
         
         if (opened.size()==2) {
@@ -116,7 +118,7 @@ public class Prodigy {
 
     public static void hint() {
         for (Card c : grid.getUnsolved()) {
-            c.reveal();
+            c.reveal("Student");
         }
 
         delay(() -> {
