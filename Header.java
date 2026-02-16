@@ -5,8 +5,9 @@ import javax.swing.SwingConstants;
 
 import java.awt.event.MouseEvent;
 
-import java.awt.BorderLayout;
 import java.awt.Dimension;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
 import java.awt.event.MouseAdapter;
 
 public class Header extends JPanel {
@@ -17,21 +18,25 @@ public class Header extends JPanel {
     private JButton hintButton = new JButton("Hint");
 
     public Header() {
-        setLayout(new BorderLayout());
+        setLayout(new GridBagLayout());
+        GridBagConstraints gbc = new GridBagConstraints();
+
         setBackground(Prodigy.background);
         setPreferredSize(new Dimension(200, 100));
         setBorder(Prodigy.borders);
 
 
-        createButton();
+        createHintButton();
         moveCounter.setHorizontalAlignment(SwingConstants.CENTER);
-
-        add(moveCounter, BorderLayout.CENTER);
-        add(hintButton, BorderLayout.EAST);
+        gbc.gridx=0; gbc.gridy=0;
+        gbc.weightx = 1; gbc.weighty=1;
+        add(moveCounter, gbc);
+        gbc.gridx=1;
+        add(hintButton, gbc);
         
     }
 
-    private void createButton() {
+    private void createHintButton() {
 
         hintButton.setBackground(Prodigy.background);
         hintButton.setBorder(Prodigy.borders);
