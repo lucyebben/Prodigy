@@ -18,7 +18,6 @@ public class PropertiesPane extends JPanel {
         info.setColumns(25);
 
         info.setLineWrap(true);
-        info.setWrapStyleWord(true);
         info.setEditable(false);
 
         add(info);

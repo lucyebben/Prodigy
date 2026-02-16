@@ -59,13 +59,21 @@ public class Card extends JPanel {
 
         this.addMouseListener(new MouseAdapter() {
             @Override
+            public void mousePressed(MouseEvent e) {
+                Prodigy.customizeCursor(Card.this, "resources/quillCursorClicked.png");
+            }
+
+            @Override
             public void mouseReleased(MouseEvent e) {
                 if(!Card.locked) {
                     Prodigy.move(Card.this);
-                    System.out.println(chord.name() + " clicked"); 
+                    
+                    Prodigy.customizeCursor(Card.this, "resources/quillCursorEngaged.png");
                 }
             }
         });
+
+        Prodigy.customizeCursor(this, "resources/quillCursorEngaged.png");
 
         deck.add(this);
         

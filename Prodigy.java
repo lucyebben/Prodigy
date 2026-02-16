@@ -1,5 +1,5 @@
-import java.awt.BorderLayout;
-import java.awt.Color;
+import java.awt.*;
+import java.awt.image.ImageObserver;
 import java.util.Collections;
 import java.util.List;
 import java.util.ArrayList;
@@ -26,6 +26,7 @@ public class Prodigy {
 
     public static void main(String[] args) {
 
+
         //creating deck
         loadCards();
         List<Chord> chordBank = Chord.getChords();
@@ -40,6 +41,8 @@ public class Prodigy {
         grid = new Grid(activeChords, boardSize);
         header = new Header();
         ppane = new PropertiesPane();
+
+        customizeCursor(frame, "resources/quillCursor.png");
     
         window.add(header, BorderLayout.NORTH);
         window.add(grid, BorderLayout.CENTER);
@@ -126,10 +129,15 @@ public class Prodigy {
     
     public static void celebrate() {
         JOptionPane.showMessageDialog(frame, "Congratulations! You used " + header.getMoves()+" moves and " + header.getHints() + " hints.");
-        System.out.println("Congratulations!");
     }
 
+    public static void customizeCursor(Component c, String filepath) {
+        Toolkit toolkit = Toolkit.getDefaultToolkit();
 
+        Image quillImage = toolkit.getImage(filepath);
+        Cursor quillCursor = toolkit.createCustomCursor(quillImage, new Point(0, 63), "quill");
+        c.setCursor(quillCursor);
+    }
 
     //vibecoded
     private static void loadCards() {
