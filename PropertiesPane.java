@@ -1,3 +1,4 @@
+import javax.swing.BorderFactory;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTextArea;
@@ -6,20 +7,26 @@ import java.awt.Dimension;
 public class PropertiesPane extends JPanel {
 
     private JTextArea info = new JTextArea();
+    private JLabel label = new JLabel();
 
     public PropertiesPane() {
         setBackground(Prodigy.background);
         setBorder(Prodigy.borders);
-        setPreferredSize(new Dimension(300, 400));
+        int width = 300;
+        setPreferredSize(new Dimension(width, width));
 
-        add(new JLabel("Chord properties: "));
+        label.setText("Chord properties: ");
+        label.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
         info.setText("Select a card to see its properties");
-        info.setColumns(25);
-
+        info.setColumns(width/12);
         info.setLineWrap(true);
+        info.setWrapStyleWord(true);
         info.setEditable(false);
+        info.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
+
+        add(label);
         add(info);
 
     }
