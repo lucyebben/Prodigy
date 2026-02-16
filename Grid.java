@@ -26,7 +26,7 @@ public class Grid extends JPanel {
             activeDeck.add(new Card(c));
         }
 
-        unsolved = new HashSet(activeDeck);
+        unsolved = new HashSet<>(activeDeck);
 
         Collections.shuffle(activeDeck);
 

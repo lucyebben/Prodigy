@@ -111,8 +111,8 @@ public class Card extends JPanel {
         return new ImageIcon(scaled);
     }
 
-
-
-
+    public String getProperties() {
+        return chord.getProperties();
+    }
 
 }
