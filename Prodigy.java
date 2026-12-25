@@ -137,7 +137,10 @@ public class Prodigy {
         Toolkit toolkit = Toolkit.getDefaultToolkit();
 
         Image quillImage = toolkit.getImage(filepath);
-        Cursor quillCursor = toolkit.createCustomCursor(quillImage, new Point(0, 63), "quill");
+
+        Dimension size = toolkit.getBestCursorSize(64, 64);
+        Point hotspot = new Point(0, size.height - 1);
+        Cursor quillCursor = toolkit.createCustomCursor(quillImage, hotspot, "quill");
         c.setCursor(quillCursor);
     }
 
