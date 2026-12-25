@@ -90,7 +90,7 @@ public class Prodigy {
                 
             }
 
-            else 
+            else {
                 header.addMove();
 
                 delay(() -> {
@@ -101,6 +101,7 @@ public class Prodigy {
 
                 opened.clear();
             }
+        }
 
         }
         
