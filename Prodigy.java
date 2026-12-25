@@ -1,15 +1,16 @@
 import java.awt.*;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.ArrayList;
+
 import javax.swing.BorderFactory;
-import javax.swing.JFrame;
-import javax.swing.JOptionPane;
-import javax.swing.JPanel;
-import javax.swing.Timer;
 import javax.swing.border.Border;
 import javax.swing.border.EmptyBorder;
+import javax.swing.JFrame;
+import javax.swing.JPanel;
+import javax.swing.Timer;
 import javax.swing.border.LineBorder;
+import javax.swing.JOptionPane;
 
 public class Prodigy {
 
@@ -135,7 +136,7 @@ public class Prodigy {
         Toolkit toolkit = Toolkit.getDefaultToolkit();
 
         Image quillImage = toolkit.getImage(filepath);
-        Cursor quillCursor = toolkit.createCustomCursor(quillImage, new Point(0, 32), "quill");
+        Cursor quillCursor = toolkit.createCustomCursor(quillImage, new Point(0, 63), "quill");
         c.setCursor(quillCursor);
     }
 
