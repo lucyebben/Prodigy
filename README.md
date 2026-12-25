@@ -15,3 +15,4 @@ Select a gamemode from the three difficulty levels: Student, Composer, and Prodi
 
 The Properties Pane displays information about the chord you have selected. Read the pane to better understand the chord's theory, history, and famous usages.
 
+in accordance with standards of academic integrity this jawn was 100% manually coded, except for the python script to generate all the .wav files
