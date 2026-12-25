@@ -6,7 +6,7 @@ This is Prodigy, a memory-matching game to help you study music theory and train
 2. open innermost folder (not outer zip folder)
 3. run: Prodigy.java
 
-![demo screenie](resources\demos\demo2.png)
+![demo screenie](resources/demos/demo2.png)
 
 Gameplay:
 Select pairs of cards to reveal the chords behind them. Keep track of those you have previously revealed to identify matching pairs. If you get stuck, use a hint with the "Sit on keyboard" button to reveal the whole board for 1 second.
