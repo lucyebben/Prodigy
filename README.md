@@ -1,6 +1,6 @@
 # Prodigy
 
-_i coded this jawn entirely manually, besides the python script to generate all the .wav files_
+_coded this jawn entirely manually besides the python script that generate all the .wav files_
 
 This is Prodigy, a memory-matching game to help you study music theory and train your ear. The objective is to empty the board in as few moves as possible.
 
