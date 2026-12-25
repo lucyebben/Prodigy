@@ -6,9 +6,9 @@ This is Prodigy, a memory-matching game to help you study music theory and train
 2. open innermost folder (not outer zip folder)
 3. run: Prodigy.java
 
-![demo screenie](resources/demos/demo2.png)
+<img src="resources/demos/demo2.png" alt="demo screenie" width="600">
 
-Gameplay:
+### Gameplay:
 Select pairs of cards to reveal the chords behind them. Keep track of those you have previously revealed to identify matching pairs. If you get stuck, use a hint with the "Sit on keyboard" button to reveal the whole board for 1 second.
 
 Select a gamemode from the three difficulty levels: Student, Composer, and Prodigy. As a Student you get to see the chord notated both on the staff and in words. As a Composer you only see the staff. And as a Prodigy, you must use only your ear to distinguish one harmony from the next. If no gamemode is selected, Student is the default.
