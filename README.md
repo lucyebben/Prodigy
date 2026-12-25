@@ -1,5 +1,7 @@
 # Prodigy
 
+_i coded this jawn entirely manually, besides the python script to generate all the .wav files_
+
 This is Prodigy, a memory-matching game to help you study music theory and train your ear. The objective is to empty the board in as few moves as possible.
 
 1. download repo as zip
@@ -15,4 +17,3 @@ Select a gamemode from the three difficulty levels: Student, Composer, and Prodi
 
 The Properties Pane displays information about the chord you have selected. Read the pane to better understand the chord's theory, history, and famous usages.
 
-in accordance with standards of academic integrity this jawn was 100% manually coded, except for the python script to generate all the .wav files
